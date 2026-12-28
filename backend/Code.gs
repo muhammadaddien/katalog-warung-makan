@@ -1,7 +1,7 @@
 /**
  * ============================================================================
- * BACKEND JSON API — KATALOG WARUNG MAKAN KAMPUS KUNINGAN (v2.0)
- * Terpisah dari Frontend (GitHub Pages) agar bebas banner Google & bebas bug multi-akun.
+ * BACKEND JSON API - KATALOG WARUNG MAKAN (v2.0)
+ * Terpisah dari Frontend agar bebas banner Google & bebas bug multi-akun.
  *
  * CARA UPDATE DI GOOGLE APPS SCRIPT:
  * 1. Buka Google Sheets warung (pastikan Share tetap Restricted/Private).
@@ -11,8 +11,8 @@
  *    - OWNER_PIN      : PIN rahasia pemilik (default awal: 231001, wajib diganti)
  *    - WA_WARUNG      : nomor WhatsApp Business warung (format 628xxxxxxxxxx)
  *    - NAMA_WARUNG    : nama warung
- *    - JAM_BUKA       : contoh "Setiap Hari · 09.00 – 16.00 WIB"
- *    - ALAMAT_SINGKAT : contoh "Area Kampus, Kab. Kuningan"
+ *    - JAM_BUKA       : contoh "Setiap Hari · 09.00 - 16.00 WIB"
+ *    - ALAMAT_SINGKAT : alamat singkat warung (opsional)
  *    - MAPS_URL       : tautan Google Maps pin lokasi warung
  *    - STATUS_TOKO    : BUKA atau TUTUP (bisa diubah 1 ketuk dari kelola.html)
  * 5. Deploy -> Manage deployments -> Edit (pensil) -> Version: New version -> Deploy
@@ -26,10 +26,10 @@ const SHEET_ORDERS = "Orders";
 
 const DEFAULT_OWNER_PIN = "231001";
 const DEFAULT_WA_WARUNG = "6281234567890";
-const DEFAULT_NAMA_WARUNG = "Warung Makan Area Kampus Kuningan";
-const DEFAULT_JAM_BUKA = "Setiap Hari · 09.00 – 16.00 WIB";
-const DEFAULT_ALAMAT = "Area Kampus, Kab. Kuningan";
-const DEFAULT_MAPS_URL = "https://www.google.com/maps/search/?api=1&query=Universitas+Kuningan+Jawa+Barat";
+const DEFAULT_NAMA_WARUNG = "Warung Makan";
+const DEFAULT_JAM_BUKA = "Setiap Hari · 09.00 - 16.00 WIB";
+const DEFAULT_ALAMAT = "";
+const DEFAULT_MAPS_URL = "";
 const HARGA_TETAP_PORSI = 10000;
 const MIN_PORSI_KATERING = 10;
 
@@ -72,7 +72,7 @@ function setupSheets() {
         "Paket Katering / Acara",
         HARGA_TETAP_PORSI,
         "Tersedia",
-        "Pesanan rombongan untuk acara kampus, rapat, atau akhir pekan (minimal 10 porsi). Pilih campur, bakar saja, atau goreng saja.",
+        "Pesanan rombongan untuk acara, rapat, atau akhir pekan (minimal 10 porsi). Pilih campur, bakar saja, atau goreng saja.",
         ""
       ]
     ]);
@@ -89,7 +89,7 @@ function setupSheets() {
         "Paket Katering / Acara",
         HARGA_TETAP_PORSI,
         "Tersedia",
-        "Pesanan rombongan untuk acara kampus, rapat, atau akhir pekan (minimal 10 porsi). Pilih campur, bakar saja, atau goreng saja.",
+        "Pesanan rombongan untuk acara, rapat, atau akhir pekan (minimal 10 porsi). Pilih campur, bakar saja, atau goreng saja.",
         ""
       ]);
     }

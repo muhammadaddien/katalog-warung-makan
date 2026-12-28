@@ -198,11 +198,6 @@ button, input, textarea, select { font-family: inherit; }
   font-size: 0.72rem;
   opacity: 0.9;
 }
-.hero-note {
-  margin: 12px 0 0;
-  font-size: 0.86rem;
-  color: var(--muted);
-}
 
 /* NOTICES & ALERTS */
 .banner-closed {

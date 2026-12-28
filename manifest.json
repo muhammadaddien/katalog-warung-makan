@@ -1,7 +1,7 @@
 {
-  "name": "Warung Makan Kampus Kuningan — Katalog Menu Rp10.000",
+  "name": "Warung Makan - Katalog Menu Rp10.000",
   "short_name": "Warung Rp10rb",
-  "description": "Katalog menu harian Nasi Ayam Bakar & Nasi Ayam Goreng Rp10.000/porsi area kampus Kabupaten Kuningan. Pesan langsung ke WhatsApp Business tanpa biaya tambahan.",
+  "description": "Katalog menu harian Nasi Ayam Bakar & Nasi Ayam Goreng Rp10.000/porsi. Pesan langsung ke WhatsApp Business.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

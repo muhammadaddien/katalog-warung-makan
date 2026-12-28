@@ -5,11 +5,11 @@
 window.WARUNG_CONFIG = {
   API_URL: "https://script.google.com/macros/s/AKfycbwgtwXQw6uYyVXjmW7Da5NbM8Z959hIoyMkrftlaqag2p41Ytu8ZwxdMra2N1FkETE/exec",
   FALLBACK_WARUNG: {
-    nama: "Warung Makan Area Kampus Kuningan",
-    alamat: "Area Kampus, Kab. Kuningan",
-    jamBuka: "Setiap Hari · 09.00 – 16.00 WIB",
+    nama: "Warung Makan",
+    alamat: "",
+    jamBuka: "Setiap Hari · 09.00 - 16.00 WIB",
     statusToko: "BUKA",
-    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Universitas+Kuningan+Jawa+Barat"
+    mapsUrl: ""
   },
   LOCAL_PHOTOS: {
     M01: "./assets/nasi-ayam-bakar.jpg",

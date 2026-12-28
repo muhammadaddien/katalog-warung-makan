@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Warung Makan Area Kampus Kuningan — Katalog Menu Rp10.000</title>
-  <meta name="description" content="Pesan Nasi Ayam Bakar, Nasi Ayam Goreng, dan Paket Katering Rp10.000/porsi di area kampus Kabupaten Kuningan langsung ke WhatsApp Business tanpa biaya tambahan.">
+  <title>Warung Makan - Katalog Menu Rp10.000</title>
+  <meta name="description" content="Katalog menu harian Nasi Ayam Bakar, Nasi Ayam Goreng, dan Paket Katering Rp10.000/porsi. Pesan langsung ke WhatsApp Business.">
   <meta name="theme-color" content="#B91C1C">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./assets/icon-192.png">
@@ -26,7 +26,7 @@
         </span>
       </div>
       <div class="topbar-actions">
-        <a id="btnMaps" class="icon-btn" href="https://www.google.com/maps/search/?api=1&query=Universitas+Kuningan+Jawa+Barat" target="_blank" rel="noopener" aria-label="Buka lokasi warung di Google Maps">
+        <a id="btnMaps" class="icon-btn hidden" href="#" target="_blank" rel="noopener" aria-label="Buka lokasi warung di Google Maps">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
           <span>Lokasi</span>
         </a>
@@ -43,15 +43,15 @@
     <header class="hero">
       <div class="hero-top">
         <div>
-          <h1 id="hdrNama">Warung Makan Area Kampus Kuningan</h1>
+          <h1 id="hdrNama">Warung Makan</h1>
           <div class="hero-meta">
-            <span>
+            <span id="hdrAlamatWrap" class="hidden">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-              <span id="hdrAlamat">Area Kampus, Kab. Kuningan</span>
+              <span id="hdrAlamat"></span>
             </span>
             <span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              <span id="hdrJam">Setiap Hari · 09.00 – 16.00 WIB</span>
+              <span id="hdrJam">Setiap Hari · 09.00 - 16.00 WIB</span>
             </span>
           </div>
         </div>
@@ -60,14 +60,12 @@
           <span>Harga tetap / porsi</span>
         </div>
       </div>
-      <p class="hero-note">Tanpa biaya aplikasi dan tanpa markup. Pesan langsung terhubung ke WhatsApp Business warung (ramai di Sabtu–Minggu).</p>
     </header>
 
     <div id="closedBanner" class="banner-closed hidden" role="status">
       Warung sedang TUTUP sementara. Anda tetap dapat melihat daftar menu, dan pemesanan akan dibuka kembali saat warung buka.
     </div>
 
-    <div id="syncWarnBanner" class="banner-warn hidden" role="status"></div>
     <div id="globalErr" class="alert-err hidden" role="alert"></div>
 
     <!-- RIWAYAT ANTREAN TERAKHIR (localStorage) -->
@@ -174,7 +172,7 @@
 
         <div id="waSuccessBox" class="wa-success hidden">
           <div style="font-weight:800;margin-bottom:4px;">
-            Pesanan tercatat — Kode Antrean <span id="resKode">#01</span>
+            Pesanan tercatat - Kode Antrean <span id="resKode">#01</span>
           </div>
           <p style="margin:0 0 10px;font-size:0.86rem;">
             Jika WhatsApp belum terbuka otomatis di HP Anda, ketuk tombol di bawah ini:
@@ -244,7 +242,7 @@
         nama: "Paket Katering / Acara",
         harga: 10000,
         status: "Tersedia",
-        deskripsi: "Pesanan rombongan untuk acara kampus, rapat, atau akhir pekan (minimal 10 porsi). Pilih campur, bakar saja, atau goreng saja.",
+        deskripsi: "Pesanan rombongan untuk acara, rapat, atau akhir pekan (minimal 10 porsi). Pilih campur, bakar saja, atau goreng saja.",
         foto_url: "",
         isCatering: true
       }
@@ -306,24 +304,20 @@
     }
 
     async function loadCatalog() {
-      const warnEl = document.getElementById("syncWarnBanner");
       try {
         if (!API_URL) throw new Error("API_URL belum diatur.");
         const res = await fetch(API_URL + "?action=catalog", { method: "GET", redirect: "follow" });
         const text = await res.text();
         const data = JSON.parse(text);
         if (!data || data.ok === false || !Array.isArray(data.menus)) {
-          throw new Error((data && data.error) || "Format respons API belum v2.0");
+          throw new Error((data && data.error) || "Format respons API tidak valid");
         }
         state.warung = Object.assign({}, state.warung, data.warung || {});
         state.menus = data.menus;
         state.apiConnected = true;
-        warnEl.classList.add("hidden");
       } catch (err) {
         state.menus = DEFAULT_FALLBACK_MENUS.slice();
         state.apiConnected = false;
-        warnEl.textContent = "Menampilkan katalog bawaan. Pastikan Code.gs v2.0 sudah diperbarui di Google Apps Script agar sinkronisasi live & pencatatan order aktif.";
-        warnEl.classList.remove("hidden");
       }
 
       state.menus.forEach(function (m) {
@@ -342,11 +336,22 @@
 
     function applyWarungHeader() {
       const w = state.warung;
-      document.getElementById("hdrNama").textContent = w.nama || "Warung Makan Area Kampus Kuningan";
-      document.getElementById("hdrAlamat").textContent = w.alamat || "Area Kampus, Kab. Kuningan";
-      document.getElementById("hdrJam").textContent = w.jamBuka || "Setiap Hari · 09.00 – 16.00 WIB";
+      document.getElementById("hdrNama").textContent = w.nama || "Warung Makan";
+      const alamatTxt = String(w.alamat || "").trim();
+      const alamatWrap = document.getElementById("hdrAlamatWrap");
+      if (alamatTxt) {
+        document.getElementById("hdrAlamat").textContent = alamatTxt;
+        alamatWrap.classList.remove("hidden");
+      } else {
+        alamatWrap.classList.add("hidden");
+      }
+      document.getElementById("hdrJam").textContent = String(w.jamBuka || "Setiap Hari · 09.00 - 16.00 WIB").replace(/[\u2014\u2013]/g, "-");
+      const mapsBtn = document.getElementById("btnMaps");
       if (w.mapsUrl && /^https?:\/\//i.test(w.mapsUrl)) {
-        document.getElementById("btnMaps").href = w.mapsUrl;
+        mapsBtn.href = w.mapsUrl;
+        mapsBtn.classList.remove("hidden");
+      } else {
+        mapsBtn.classList.add("hidden");
       }
 
       const isClosed = String(w.statusToko || "BUKA").toUpperCase() === "TUTUP";
