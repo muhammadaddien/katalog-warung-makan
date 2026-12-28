@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Warung Makan Area Kampus Kuningan — Katalog Menu Rp10.000</title>
+  <meta name="description" content="Pesan Nasi Ayam Bakar, Nasi Ayam Goreng, dan Paket Katering Rp10.000/porsi di area kampus Kabupaten Kuningan langsung ke WhatsApp Business tanpa biaya tambahan.">
+  <meta name="theme-color" content="#B91C1C">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <nav class="topbar" aria-label="Navigasi atas">
+    <div class="topbar-inner">
+      <div class="brand-mini">
+        <img class="brand-mark" src="./assets/icon-192.png" alt="Logo Warung Makan" width="34" height="34">
+        <span id="storeStatusPill" class="status-pill" aria-live="polite">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="storeStatusText">BUKA</span>
+        </span>
+      </div>
+      <div class="topbar-actions">
+        <a id="btnMaps" class="icon-btn" href="https://www.google.com/maps/search/?api=1&query=Universitas+Kuningan+Jawa+Barat" target="_blank" rel="noopener" aria-label="Buka lokasi warung di Google Maps">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>Lokasi</span>
+        </a>
+        <button type="button" id="btnShare" class="icon-btn" onclick="shareCatalog()" aria-label="Bagikan link katalog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span>Bagikan</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- HERO -->
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <h1 id="hdrNama">Warung Makan Area Kampus Kuningan</h1>
+          <div class="hero-meta">
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span id="hdrAlamat">Area Kampus, Kab. Kuningan</span>
+            </span>
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span id="hdrJam">Setiap Hari · 09.00 – 16.00 WIB</span>
+            </span>
+          </div>
+        </div>
+        <div class="price-tag" aria-label="Harga tetap sepuluh ribu rupiah per porsi">
+          <strong>Rp10.000</strong>
+          <span>Harga tetap / porsi</span>
+        </div>
+      </div>
+      <p class="hero-note">Tanpa biaya aplikasi dan tanpa markup. Pesan langsung terhubung ke WhatsApp Business warung (ramai di Sabtu–Minggu).</p>
+    </header>
+
+    <div id="closedBanner" class="banner-closed hidden" role="status">
+      Warung sedang TUTUP sementara. Anda tetap dapat melihat daftar menu, dan pemesanan akan dibuka kembali saat warung buka.
+    </div>
+
+    <div id="syncWarnBanner" class="banner-warn hidden" role="status"></div>
+    <div id="globalErr" class="alert-err hidden" role="alert"></div>
+
+    <!-- RIWAYAT ANTREAN TERAKHIR (localStorage) -->
+    <div id="lastOrderRecall" class="banner-recall hidden">
+      <div class="banner-recall-info">
+        Pesanan terakhir hari ini: <strong id="recallCode">#01</strong> (<span id="recallSummary">-</span>)
+      </div>
+      <div style="display:flex;gap:6px;">
+        <a id="recallWaLink" class="btn btn-wa btn-sm" style="width:auto;" href="#" target="_blank" rel="noopener">Buka Chat WA</a>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="dismissRecall()">Tutup</button>
+      </div>
+    </div>
+
+    <!-- LAYAR 1: KATALOG MENU -->
+    <section id="screenCatalog" aria-label="Daftar Menu">
+      <div class="section-head">
+        <h2>Pilih Menu Harian</h2>
+        <span>Ketuk foto untuk memperbesar</span>
+      </div>
+
+      <!-- SKELETON LOADING -->
+      <div id="skeletonList" class="menu-list is-grid" aria-busy="true" aria-label="Memuat menu">
+        <div class="skeleton-card"><div class="skel skel-img"></div><div class="skel-body"><div class="skel skel-line w-60"></div><div class="skel skel-line w-90"></div><div class="skel skel-line w-40"></div></div></div>
+        <div class="skeleton-card"><div class="skel skel-img"></div><div class="skel-body"><div class="skel skel-line w-60"></div><div class="skel skel-line w-90"></div><div class="skel skel-line w-40"></div></div></div>
+      </div>
+
+      <div id="menuList" class="menu-list is-grid hidden"></div>
+    </section>
+
+    <!-- LAYAR 2: KONFIRMASI & KIRIM KE WHATSAPP BUSINESS -->
+    <section id="screenCheckout" class="hidden" aria-label="Konfirmasi Pesanan">
+      <button type="button" class="btn btn-ghost btn-sm" style="margin-bottom:14px;" onclick="goToStep(1)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Kembali ke Menu
+      </button>
+
+      <div class="panel-card">
+        <div class="section-head" style="margin-top:0;">
+          <h2>Ringkasan &amp; Data Pesanan</h2>
+        </div>
+
+        <div id="checkoutSummary" class="summary-box"></div>
+
+        <div class="field">
+          <label class="field-label" for="inpNama">Nama singkat pemesan *</label>
+          <input type="text" id="inpNama" maxlength="60" placeholder="Contoh: Rina" autocomplete="name" required>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="inpNoWa">Nomor WhatsApp aktif *</label>
+          <input type="tel" id="inpNoWa" inputmode="numeric" maxlength="16" placeholder="Contoh: 081234567890" autocomplete="tel" required>
+          <div class="field-help">Dipakai warung untuk mengabari lewat WA saat pesanan Anda sudah siap diambil.</div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="inpCatatan">Catatan singkat (opsional)</label>
+          <textarea id="inpCatatan" maxlength="140" placeholder="Contoh: sambal dipisah, tanpa kol, atau diambil jam 12.30"></textarea>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Cara pengambilan (tanpa kemitraan aplikasi) *</span>
+          <div class="radio-stack">
+            <label class="radio-card">
+              <input type="radio" name="caraAmbil" value="Ambil Sendiri" checked>
+              <div>
+                <strong>Ambil Sendiri di Warung</strong>
+                <small>Datang langsung ke warung sesuai jam buka. Gunakan tombol Lokasi di atas bila perlu petunjuk arah.</small>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="caraAmbil" value="Ojek Lokal Arahan Warung">
+              <div>
+                <strong>Ojek Lokal Arahan Warung (Tanpa Mitra)</strong>
+                <small>Warung tidak bermitra dengan Gojek/Grab maupun ojek lokal. Titik antar dan ongkos ojek disepakati langsung di chat WhatsApp.</small>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="caraAmbil" value="Ojek Pilihan Sendiri">
+              <div>
+                <strong>Ojek / Kurir Pilihan Sendiri</strong>
+                <small>Pemesan memesan ojek sendiri dan menginformasikan nama pengambilnya lewat chat WhatsApp.</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Rencana pembayaran (disepakati di chat WA) *</span>
+          <div class="pay-grid">
+            <label class="pay-card"><input type="radio" name="rencanaBayar" value="Tunai" checked><span>Tunai</span></label>
+            <label class="pay-card"><input type="radio" name="rencanaBayar" value="Transfer"><span>Transfer</span></label>
+            <label class="pay-card"><input type="radio" name="rencanaBayar" value="QRIS"><span>QRIS</span></label>
+          </div>
+        </div>
+
+        <div class="privacy-box">
+          <strong>Info Privasi Data:</strong> Kami hanya mencatat <em>nama singkat</em>, <em>nomor WhatsApp</em>, <em>rincian pesanan</em>, dan <em>catatan opsional</em> untuk antrean bungkus, notifikasi pesanan siap diambil, dan rekap harian warung. Web ini tidak meminta alamat rumah, email, foto KTP, maupun nomor rekening.
+        </div>
+
+        <button type="button" id="btnSubmitOrder" class="btn btn-wa" onclick="submitBuyerOrder()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span>Pesan via WhatsApp Business</span>
+        </button>
+
+        <div id="waSuccessBox" class="wa-success hidden">
+          <div style="font-weight:800;margin-bottom:4px;">
+            Pesanan tercatat — Kode Antrean <span id="resKode">#01</span>
+          </div>
+          <p style="margin:0 0 10px;font-size:0.86rem;">
+            Jika WhatsApp belum terbuka otomatis di HP Anda, ketuk tombol di bawah ini:
+          </p>
+          <a id="waDirectBtn" class="btn btn-wa" href="#" target="_blank" rel="noopener">Buka Chat WhatsApp Sekarang</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- STICKY CART BAR -->
+  <div id="stickyCart" class="sticky-bar hidden">
+    <div class="sticky-inner">
+      <div>
+        <div class="sticky-meta" id="stickyQty">0 porsi dipilih</div>
+        <div class="sticky-total" id="stickyTotal">Rp0</div>
+      </div>
+      <button type="button" id="btnNextStep" class="btn btn-primary" disabled onclick="goToStep(2)">
+        Lanjut Pesan
+      </button>
+    </div>
+  </div>
+
+  <!-- PHOTO LIGHTBOX -->
+  <dialog id="photoModal" class="photo-modal" aria-label="Pratinjau foto menu">
+    <div class="modal-img-wrap">
+      <img id="modalImg" src="" alt="">
+    </div>
+    <div class="modal-bar">
+      <div>
+        <strong id="modalTitle">Foto Menu</strong>
+        <div id="modalSub" style="font-size:0.8rem;color:var(--muted);">Rp10.000 / porsi</div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="closePhotoModal()">Tutup</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./config.js"></script>
+  <script>
+    const CFG = window.WARUNG_CONFIG || {};
+    const API_URL = CFG.API_URL || "";
+    const STORAGE_LAST_ORDER = "warung_last_order_v2";
+
+    const DEFAULT_FALLBACK_MENUS = [
+      {
+        id: "M01",
+        nama: "Nasi Ayam Bakar",
+        harga: 10000,
+        status: "Tersedia",
+        deskripsi: "Nasi putih hangat, ayam bakar bumbu kecap manis gurih, tempe goreng, lalapan kol segar, dan sambal.",
+        foto_url: "",
+        isCatering: false
+      },
+      {
+        id: "M02",
+        nama: "Nasi Ayam Goreng",
+        harga: 10000,
+        status: "Tersedia",
+        deskripsi: "Nasi putih hangat, ayam goreng kremes keemasan, tempe goreng, kol goreng renyah, dan sambal khas warung.",
+        foto_url: "",
+        isCatering: false
+      },
+      {
+        id: "M03",
+        nama: "Paket Katering / Acara",
+        harga: 10000,
+        status: "Tersedia",
+        deskripsi: "Pesanan rombongan untuk acara kampus, rapat, atau akhir pekan (minimal 10 porsi). Pilih campur, bakar saja, atau goreng saja.",
+        foto_url: "",
+        isCatering: true
+      }
+    ];
+
+    const state = {
+      warung: Object.assign({}, CFG.FALLBACK_WARUNG || {}),
+      menus: [],
+      qty: {},
+      sambal: {},
+      kateringVarian: {},
+      apiConnected: false
+    };
+
+    function escHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatRp(n) {
+      return "Rp" + Number(n || 0).toLocaleString("id-ID");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.add("hidden"); }, 2600);
+    }
+
+    function showError(msg) {
+      const el = document.getElementById("globalErr");
+      if (!msg) {
+        el.textContent = "";
+        el.classList.add("hidden");
+      } else {
+        el.textContent = msg;
+        el.classList.remove("hidden");
+      }
+    }
+
+    function resolveMenuPhoto(m) {
+      if (m.foto_url && /^https?:\/\//i.test(m.foto_url) && m.foto_url.indexOf("drive.google.com/file/") === -1) {
+        return m.foto_url;
+      }
+      const locals = CFG.LOCAL_PHOTOS || {};
+      if (locals[m.id]) return locals[m.id];
+      const lower = String(m.nama || "").toLowerCase();
+      if (lower.indexOf("katering") >= 0) return locals.M03 || "./assets/paket-katering.jpg";
+      if (lower.indexOf("bakar") >= 0) return locals.M01 || "./assets/nasi-ayam-bakar.jpg";
+      if (lower.indexOf("goreng") >= 0) return locals.M02 || "./assets/nasi-ayam-goreng.jpg";
+      return "./assets/nasi-ayam-bakar.jpg";
+    }
+
+    async function loadCatalog() {
+      const warnEl = document.getElementById("syncWarnBanner");
+      try {
+        if (!API_URL) throw new Error("API_URL belum diatur.");
+        const res = await fetch(API_URL + "?action=catalog", { method: "GET", redirect: "follow" });
+        const text = await res.text();
+        const data = JSON.parse(text);
+        if (!data || data.ok === false || !Array.isArray(data.menus)) {
+          throw new Error((data && data.error) || "Format respons API belum v2.0");
+        }
+        state.warung = Object.assign({}, state.warung, data.warung || {});
+        state.menus = data.menus;
+        state.apiConnected = true;
+        warnEl.classList.add("hidden");
+      } catch (err) {
+        state.menus = DEFAULT_FALLBACK_MENUS.slice();
+        state.apiConnected = false;
+        warnEl.textContent = "Menampilkan katalog bawaan. Pastikan Code.gs v2.0 sudah diperbarui di Google Apps Script agar sinkronisasi live & pencatatan order aktif.";
+        warnEl.classList.remove("hidden");
+      }
+
+      state.menus.forEach(function (m) {
+        state.qty[m.id] = 0;
+        state.sambal[m.id] = "Sedang";
+        state.kateringVarian[m.id] = "Campur Bakar & Goreng";
+      });
+
+      applyWarungHeader();
+      renderMenus();
+      document.getElementById("skeletonList").classList.add("hidden");
+      document.getElementById("menuList").classList.remove("hidden");
+      document.getElementById("stickyCart").classList.remove("hidden");
+      restoreLastOrderRecall();
+    }
+
+    function applyWarungHeader() {
+      const w = state.warung;
+      document.getElementById("hdrNama").textContent = w.nama || "Warung Makan Area Kampus Kuningan";
+      document.getElementById("hdrAlamat").textContent = w.alamat || "Area Kampus, Kab. Kuningan";
+      document.getElementById("hdrJam").textContent = w.jamBuka || "Setiap Hari · 09.00 – 16.00 WIB";
+      if (w.mapsUrl && /^https?:\/\//i.test(w.mapsUrl)) {
+        document.getElementById("btnMaps").href = w.mapsUrl;
+      }
+
+      const isClosed = String(w.statusToko || "BUKA").toUpperCase() === "TUTUP";
+      const pill = document.getElementById("storeStatusPill");
+      pill.classList.toggle("is-closed", isClosed);
+      document.getElementById("storeStatusText").textContent = isClosed ? "TUTUP" : "BUKA";
+      document.getElementById("closedBanner").classList.toggle("hidden", !isClosed);
+    }
+
+    function renderMenus() {
+      const isClosed = String(state.warung.statusToko || "BUKA").toUpperCase() === "TUTUP";
+      const wrap = document.getElementById("menuList");
+
+      wrap.innerHTML = state.menus.map(function (m) {
+        const isReady = m.status === "Tersedia" && !isClosed;
+        const isCat = Boolean(m.isCatering || m.id === "M03" || String(m.nama || "").toLowerCase().indexOf("katering") >= 0);
+        const q = state.qty[m.id] || 0;
+        const curSambal = state.sambal[m.id] || "Sedang";
+        const curKat = state.kateringVarian[m.id] || "Campur Bakar & Goreng";
+        const photoUrl = resolveMenuPhoto(m);
+        const safeId = escHtml(m.id);
+        const safeNama = escHtml(m.nama);
+        const safeDesc = escHtml(m.deskripsi);
+        const safePhoto = escHtml(photoUrl);
+
+        const katChipsHtml = isCat
+          ? '<span class="option-group-label">Pilihan lauk katering</span>' +
+            '<div class="chip-row">' +
+              ["Campur Bakar & Goreng", "Ayam Bakar Saja", "Ayam Goreng Saja"].map(function (opt) {
+                return '<button type="button" class="chip-btn ' + (curKat === opt ? "active" : "") + '" ' +
+                  (!isReady ? "disabled" : "") +
+                  ' onclick="setKateringVarian(\'' + safeId + '\', \'' + escHtml(opt) + '\')">' + escHtml(opt) + '</button>';
+              }).join("") +
+            '</div>' +
+            '<div class="preset-row">' +
+              [10, 20, 30].map(function (num) {
+                return '<button type="button" class="preset-btn" ' + (!isReady ? "disabled" : "") +
+                  ' onclick="setExactQty(\'' + safeId + '\', ' + num + ')">Set ' + num + ' porsi</button>';
+              }).join("") +
+            '</div>'
+          : "";
+
+        const sambalChipsHtml =
+          '<span class="option-group-label">Level sambal</span>' +
+          '<div class="chip-row">' +
+            ["Sedang", "Pedas"].map(function (lvl) {
+              return '<button type="button" class="chip-btn ' + (curSambal === lvl ? "active" : "") + '" ' +
+                (!isReady ? "disabled" : "") +
+                ' onclick="setSambal(\'' + safeId + '\', \'' + lvl + '\')">Sambal ' + lvl + '</button>';
+            }).join("") +
+          '</div>';
+
+        const qtyHint = isCat
+          ? (q > 0 && q < 10 ? '<span style="color:var(--primary);font-weight:700;">Minimal 10 porsi</span>' : 'Min. 10 porsi · Ketik angka')
+          : 'Ketuk angka untuk ketik cepat';
+
+        return '' +
+          '<article class="menu-card ' + (q > 0 ? "is-selected " : "") + (!isReady ? "is-habis " : "") + (isCat ? "is-wide" : "") + '">' +
+            '<button type="button" class="menu-media" onclick="openPhotoModal(\'' + safeId + '\')" aria-label="Perbesar foto ' + safeNama + '">' +
+              '<img src="' + safePhoto + '" alt="' + safeNama + '" loading="lazy">' +
+              '<span class="menu-media-badge ' + (m.status !== "Tersedia" ? "habis" : "") + '">' + escHtml(m.status) + '</span>' +
+              '<span class="menu-zoom-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></span>' +
+            '</button>' +
+            '<div class="menu-content">' +
+              '<div class="menu-title-row">' +
+                '<h3 class="menu-title">' + safeNama + '</h3>' +
+                '<span class="menu-price">' + formatRp(m.harga) + '</span>' +
+              '</div>' +
+              '<p class="menu-desc">' + safeDesc + '</p>' +
+              katChipsHtml +
+              sambalChipsHtml +
+              '<div class="qty-row">' +
+                '<span class="qty-hint">' + qtyHint + '</span>' +
+                '<div class="stepper">' +
+                  '<button type="button" class="step-btn" aria-label="Kurangi ' + safeNama + '" onclick="adjustQty(\'' + safeId + '\', -1)" ' + (q === 0 || !isReady ? "disabled" : "") + '>−</button>' +
+                  '<input type="number" class="qty-input" inputmode="numeric" min="0" max="500" aria-label="Jumlah porsi ' + safeNama + '" value="' + q + '" ' + (!isReady ? "disabled" : "") + ' onchange="setExactQty(\'' + safeId + '\', this.value)">' +
+                  '<button type="button" class="step-btn plus" aria-label="Tambah ' + safeNama + '" onclick="adjustQty(\'' + safeId + '\', 1)" ' + (!isReady ? "disabled" : "") + '>+</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</article>';
+      }).join("");
+
+      updateCartBar();
+    }
+
+    function setSambal(id, lvl) {
+      state.sambal[id] = lvl === "Pedas" ? "Pedas" : "Sedang";
+      renderMenus();
+    }
+
+    function setKateringVarian(id, varian) {
+      state.kateringVarian[id] = varian;
+      renderMenus();
+    }
+
+    function adjustQty(id, delta) {
+      const m = state.menus.find(function (x) { return x.id === id; });
+      if (!m || m.status !== "Tersedia") return;
+      const isCat = Boolean(m.isCatering || m.id === "M03");
+      const cur = state.qty[id] || 0;
+      let next = cur + delta;
+      // Lompatan nyaman untuk katering: 0 -> 10 saat tekan +, 10 -> 0 saat tekan -
+      if (isCat && cur === 0 && delta > 0) next = 10;
+      if (isCat && cur <= 10 && delta < 0) next = 0;
+      state.qty[id] = Math.max(0, Math.min(500, next));
+      renderMenus();
+    }
+
+    function setExactQty(id, val) {
+      const parsed = Math.max(0, Math.min(500, parseInt(val, 10) || 0));
+      state.qty[id] = parsed;
+      renderMenus();
+    }
+
+    function getCart() {
+      let totalPorsi = 0;
+      let totalHarga = 0;
+      const items = [];
+      let cateringWarning = "";
+
+      state.menus.forEach(function (m) {
+        const q = state.qty[m.id] || 0;
+        if (q > 0 && m.status === "Tersedia") {
+          const isCat = Boolean(m.isCatering || m.id === "M03");
+          if (isCat && q < 10) {
+            cateringWarning = m.nama + " minimal 10 porsi (saat ini " + q + " porsi).";
+          }
+          const harga = Number(m.harga) || 10000;
+          totalPorsi += q;
+          totalHarga += q * harga;
+          items.push({
+            id: m.id,
+            nama: m.nama,
+            harga: harga,
+            qty: q,
+            sambal: state.sambal[m.id] || "Sedang",
+            varian: isCat ? (state.kateringVarian[m.id] || "Campur Bakar & Goreng") : "",
+            isCatering: isCat
+          });
+        }
+      });
+
+      return { totalPorsi: totalPorsi, totalHarga: totalHarga, items: items, cateringWarning: cateringWarning };
+    }
+
+    function updateCartBar() {
+      const isClosed = String(state.warung.statusToko || "BUKA").toUpperCase() === "TUTUP";
+      const cart = getCart();
+      document.getElementById("stickyQty").textContent = cart.totalPorsi + " porsi dipilih";
+      document.getElementById("stickyTotal").textContent = formatRp(cart.totalHarga);
+      document.getElementById("btnNextStep").disabled = isClosed || cart.totalPorsi === 0 || Boolean(cart.cateringWarning);
+    }
+
+    function goToStep(step) {
+      showError("");
+      if (step === 2) {
+        const cart = getCart();
+        if (cart.cateringWarning) {
+          showError(cart.cateringWarning);
+          return;
+        }
+        if (cart.totalPorsi === 0) return;
+
+        const rowsHtml = cart.items.map(function (it) {
+          const detail = it.isCatering
+            ? escHtml(it.varian) + ", Sambal " + escHtml(it.sambal)
+            : "Sambal " + escHtml(it.sambal);
+          return '<div class="summary-row">' +
+            '<span>' + it.qty + '× ' + escHtml(it.nama) + ' (' + detail + ')</span>' +
+            '<strong>' + formatRp(it.qty * it.harga) + '</strong>' +
+          '</div>';
+        }).join("");
+
+        document.getElementById("checkoutSummary").innerHTML =
+          rowsHtml +
+          '<div class="summary-total"><span>Total (' + cart.totalPorsi + ' porsi)</span><span>' + formatRp(cart.totalHarga) + '</span></div>';
+
+        document.getElementById("screenCatalog").classList.add("hidden");
+        document.getElementById("stickyCart").classList.add("hidden");
+        document.getElementById("screenCheckout").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        document.getElementById("screenCheckout").classList.add("hidden");
+        document.getElementById("waSuccessBox").classList.add("hidden");
+        document.getElementById("screenCatalog").classList.remove("hidden");
+        document.getElementById("stickyCart").classList.remove("hidden");
+      }
+    }
+
+    async function submitBuyerOrder() {
+      showError("");
+      const nama = document.getElementById("inpNama").value.trim();
+      if (!nama) {
+        showError("Isi nama singkat pemesan terlebih dahulu.");
+        document.getElementById("inpNama").focus();
+        return;
+      }
+
+      const noWaRaw = document.getElementById("inpNoWa").value.trim();
+      const digits = noWaRaw.replace(/[^0-9]/g, "");
+      if (digits.length < 10 || digits.length > 15) {
+        showError("Isi nomor WhatsApp aktif yang valid (contoh: 081234567890).");
+        document.getElementById("inpNoWa").focus();
+        return;
+      }
+
+      const cart = getCart();
+      if (cart.cateringWarning) {
+        showError(cart.cateringWarning);
+        return;
+      }
+      if (cart.items.length === 0) {
+        showError("Pilih minimal 1 porsi menu.");
+        return;
+      }
+
+      const caraAmbil = document.querySelector('input[name="caraAmbil"]:checked').value;
+      const rencanaBayar = document.querySelector('input[name="rencanaBayar"]:checked').value;
+      const catatan = document.getElementById("inpCatatan").value.trim();
+
+      const btn = document.getElementById("btnSubmitOrder");
+      btn.disabled = true;
+      btn.querySelector("span").textContent = "Mencatat pesanan...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "submitOrder",
+            namaPemesan: nama,
+            noWaPemesan: noWaRaw,
+            caraAmbil: caraAmbil,
+            rencanaBayar: rencanaBayar,
+            catatan: catatan,
+            items: cart.items
+          })
+        });
+        const data = JSON.parse(await res.text());
+        if (!data || !data.ok) {
+          throw new Error((data && data.error) || "Gagal menyimpan pesanan ke server.");
+        }
+
+        document.getElementById("resKode").textContent = data.kodeOrder;
+        document.getElementById("waDirectBtn").href = data.waUrl;
+        document.getElementById("waSuccessBox").classList.remove("hidden");
+
+        saveLastOrderRecall({
+          kodeOrder: data.kodeOrder,
+          tanggal: data.tanggal || new Date().toISOString().slice(0, 10),
+          summary: data.totalPorsi + " porsi · " + formatRp(data.totalHarga),
+          waUrl: data.waUrl
+        });
+
+        window.open(data.waUrl, "_blank", "noopener");
+      } catch (err) {
+        showError(err && err.message ? err.message : "Gagal menghubungi server warung. Coba lagi.");
+      } finally {
+        btn.disabled = false;
+        btn.querySelector("span").textContent = "Pesan via WhatsApp Business";
+      }
+    }
+
+    /* LIGHTBOX FOTO */
+    function openPhotoModal(menuId) {
+      const m = state.menus.find(function (x) { return x.id === menuId; });
+      if (!m) return;
+      document.getElementById("modalImg").src = resolveMenuPhoto(m);
+      document.getElementById("modalImg").alt = m.nama;
+      document.getElementById("modalTitle").textContent = m.nama;
+      document.getElementById("modalSub").textContent = formatRp(m.harga) + " / porsi · " + m.status;
+      document.getElementById("photoModal").showModal();
+    }
+
+    function closePhotoModal() {
+      document.getElementById("photoModal").close();
+    }
+
+    document.getElementById("photoModal").addEventListener("click", function (ev) {
+      if (ev.target === this) this.close();
+    });
+
+    /* BAGIKAN KATALOG */
+    async function shareCatalog() {
+      const shareData = {
+        title: state.warung.nama || "Katalog Warung Makan Rp10.000",
+        text: "Pesan Nasi Ayam Bakar & Goreng Rp10.000/porsi langsung lewat katalog ini:",
+        url: window.location.href
+      };
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch (e) { /* batal share */ }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          showToast("Tautan katalog disalin ke clipboard");
+          return;
+        } catch (e) { /* fallback */ }
+      }
+      showToast("Salin link dari bilah alamat browser");
+    }
+
+    /* RIWAYAT ANTREAN TERAKHIR (localStorage) */
+    function saveLastOrderRecall(record) {
+      try {
+        localStorage.setItem(STORAGE_LAST_ORDER, JSON.stringify(record));
+        restoreLastOrderRecall();
+      } catch (e) {}
+    }
+
+    function restoreLastOrderRecall() {
+      try {
+        const raw = localStorage.getItem(STORAGE_LAST_ORDER);
+        if (!raw) return;
+        const rec = JSON.parse(raw);
+        const today = new Date().toLocaleDateString("en-CA");
+        if (!rec || !rec.waUrl || (rec.tanggal && rec.tanggal !== today)) return;
+        document.getElementById("recallCode").textContent = rec.kodeOrder || "#01";
+        document.getElementById("recallSummary").textContent = rec.summary || "";
+        document.getElementById("recallWaLink").href = rec.waUrl;
+        document.getElementById("lastOrderRecall").classList.remove("hidden");
+      } catch (e) {}
+    }
+
+    function dismissRecall() {
+      document.getElementById("lastOrderRecall").classList.add("hidden");
+      try { localStorage.removeItem(STORAGE_LAST_ORDER); } catch (e) {}
+    }
+
+    window.addEventListener("DOMContentLoaded", loadCatalog);
+  </script>
+</body>
+</html>
