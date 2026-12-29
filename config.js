@@ -9,7 +9,7 @@ window.WARUNG_CONFIG = {
     alamat: "",
     jamBuka: "Setiap Hari · 09.00 - 16.00 WIB",
     statusToko: "BUKA",
-    mapsUrl: ""
+    mapsUrl: "https://maps.app.goo.gl/eyiZs8Jtg4ecNRGJ8"
   },
   LOCAL_PHOTOS: {
     M01: "./assets/nasi-ayam-bakar.jpg",

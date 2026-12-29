@@ -29,7 +29,7 @@ const DEFAULT_WA_WARUNG = "6281234567890";
 const DEFAULT_NAMA_WARUNG = "Warung Makan";
 const DEFAULT_JAM_BUKA = "Setiap Hari · 09.00 - 16.00 WIB";
 const DEFAULT_ALAMAT = "";
-const DEFAULT_MAPS_URL = "";
+const DEFAULT_MAPS_URL = "https://maps.app.goo.gl/eyiZs8Jtg4ecNRGJ8";
 const HARGA_TETAP_PORSI = 10000;
 const MIN_PORSI_KATERING = 10;
 

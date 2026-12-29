@@ -26,7 +26,7 @@
         </span>
       </div>
       <div class="topbar-actions">
-        <a id="btnMaps" class="icon-btn hidden" href="#" target="_blank" rel="noopener" aria-label="Buka lokasi warung di Google Maps">
+        <a id="btnMaps" class="icon-btn" href="https://maps.app.goo.gl/eyiZs8Jtg4ecNRGJ8" target="_blank" rel="noopener" aria-label="Buka lokasi warung di Google Maps">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
           <span>Lokasi</span>
         </a>
@@ -347,12 +347,11 @@
       }
       document.getElementById("hdrJam").textContent = String(w.jamBuka || "Setiap Hari · 09.00 - 16.00 WIB").replace(/[\u2014\u2013]/g, "-");
       const mapsBtn = document.getElementById("btnMaps");
-      if (w.mapsUrl && /^https?:\/\//i.test(w.mapsUrl)) {
-        mapsBtn.href = w.mapsUrl;
-        mapsBtn.classList.remove("hidden");
-      } else {
-        mapsBtn.classList.add("hidden");
-      }
+      const mapsHref = (w.mapsUrl && /^https?:\/\//i.test(w.mapsUrl))
+        ? w.mapsUrl
+        : ((CFG.FALLBACK_WARUNG && CFG.FALLBACK_WARUNG.mapsUrl) || "https://maps.app.goo.gl/eyiZs8Jtg4ecNRGJ8");
+      mapsBtn.href = mapsHref;
+      mapsBtn.classList.remove("hidden");
 
       const isClosed = String(w.statusToko || "BUKA").toUpperCase() === "TUTUP";
       const pill = document.getElementById("storeStatusPill");
