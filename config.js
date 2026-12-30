@@ -3,7 +3,7 @@
  * Jika Anda membuat deployment Apps Script baru dengan URL berbeda, cukup ubah API_URL di sini.
  */
 window.WARUNG_CONFIG = {
-  API_URL: "https://script.google.com/macros/s/AKfycbwgtwXQw6uYyVXjmW7Da5NbM8Z959hIoyMkrftlaqag2p41Ytu8ZwxdMra2N1FkETE/exec",
+  API_URL: "https://script.google.com/macros/s/AKfycbz6ov4S1FdMwYoNh7gnDWtOggH_GAl7OcbIPptG8FEKoDvke1W9fh7ZG7noGgerdjyq/exec",
   FALLBACK_WARUNG: {
     nama: "Warung Makan",
     alamat: "",
